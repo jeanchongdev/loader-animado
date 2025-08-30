@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading YinYang</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #fff;
+      overflow: hidden;
+      font-family: "Ubuntu Mono", monospace;
+      flex-direction: column;
+    }
+
+    .box {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    /* Partículas flotantes */
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: black;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 4s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(0); opacity: 0; }
+      50% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; }
+    }
+
+    /* Contenedor YinYang */
+    .yin-yang-container {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* SVG giratorio */
+    .yin-yang {
+      width: 120px;
+      height: 120px;
+      animation: rotate 2s linear infinite;
+      filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+      z-index: 3;
+    }
+
+    /* Anillo orbital */
+    .orbit-ring {
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      animation: orbit 4s linear infinite;
+      z-index: 2;
+    }
+
+    /* Bolita blanca */
+    .white-orb {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: fireWhite 1.5s infinite ease-in-out;
+    }
+
+    /* Bolita negra */
+    .black-orb {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: black;
+      border: 2px solid rgba(0, 0, 0, 0.8);
+      border-radius: 50%;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: fireBlack 1.5s infinite ease-in-out reverse;
+    }
+
+    /* Círculo de resplandor */
+    .glow-circle {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.05) 50%, transparent 70%);
+      animation: pulse 2s infinite ease-in-out;
+      z-index: 1;
+    }
+
+    /* Animaciones principales */
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes fireWhite {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px #fff, 0 0 20px #fff; }
+      25% { transform: scale(1.2); box-shadow: 0 0 15px #fff, 0 0 30px #fff; }
+      50% { transform: scale(0.9); box-shadow: 0 0 8px #fff, 0 0 16px #fff; }
+      75% { transform: scale(1.1); box-shadow: 0 0 12px #fff, 0 0 25px #fff; }
+    }
+
+    @keyframes fireBlack {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px #000, 0 0 20px #000; }
+      25% { transform: scale(1.2); box-shadow: 0 0 15px #000, 0 0 30px #000; }
+      50% { transform: scale(0.9); box-shadow: 0 0 8px #000, 0 0 16px #000; }
+      75% { transform: scale(1.1); box-shadow: 0 0 12px #000, 0 0 25px #000; }
+    }
+
+    /* Texto animado */
+    .final-container {
+      display: none;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .letter {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #000;
+      text-shadow: 2px 2px 4px rgba(91, 235, 199, 1.3);
+      opacity: 0;
+      transform: translateY(-100px) scale(0.5) rotate(-10deg);
+    }
+
+    .letter.show {
+      animation: popIn 0.6s forwards;
+    }
+
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    /* Contenido final */
+    #content {
+      display: none;
+      font-size: 2rem;
+      color: #000;
+      margin-top: 20px;
+      opacity: 0;
+      animation: fadeIn 1s forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <!-- Fase inicial -->
+    <div class="yin-yang-container" id="loading-phase">
+      <div class="glow-circle"></div>
+      <div class="orbit-ring">
+        <div class="white-orb"></div>
+        <div class="black-orb"></div>
+      </div>
+      <svg class="yin-yang" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512">
+        <path d="M487.1 130.1c-5.3-4.2-12.8-5.1-18.8-2.4l-38.1 17.2c-8.7 3.9-18.9-1.9-18.9-11.4v-21c0-8.8-5.1-16.9-13.1-20.6L274.2 31.3c-5.8-2.7-12.7-2.7-18.5 0L125.8 92.1c-8 3.7-13.1 11.8-13.1 20.6v21c0 9.5-10.2 15.3-18.9 11.4l-38.1-17.2c-6-2.7-13.5-1.8-18.8 2.4C3.6 138.1-1 148.7 1.8 158.1L62.3 356c2.5 8.1 8.7 14.5 16.7 17.3l149.1 53.3v63.4c0 12.5 10.1 22.6 22.6 22.6h38.6c12.5 0 22.6-10.1 22.6-22.6v-63.4l149.1-53.3c8-2.8 14.2-9.2 16.7-17.3l60.5-197.9c2.8-9.4-1.8-20-9.1-25.8zM256 343.8c-48.4 0-87.8-39.4-87.8-87.8s39.4-87.8 87.8-87.8 87.8 39.4 87.8 87.8-39.4 87.8-87.8 87.8z"/>
+      </svg>
+    </div>
+
+    <!-- Fase final -->
+    <div class="final-container" id="final-phase">
+      <div id="name"></div>
+      <svg class="yin-yang" style="width:60px;height:60px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512">
+        <path d="M487.1 130.1c-5.3-4.2-12.8-5.1-18.8-2.4l-38.1 17.2c-8.7 3.9-18.9-1.9-18.9-11.4v-21c0-8.8-5.1-16.9-13.1-20.6L274.2 31.3c-5.8-2.7-12.7-2.7-18.5 0L125.8 92.1c-8 3.7-13.1 11.8-13.1 20.6v21c0 9.5-10.2 15.3-18.9 11.4l-38.1-17.2c-6-2.7-13.5-1.8-18.8 2.4C3.6 138.1-1 148.7 1.8 158.1L62.3 356c2.5 8.1 8.7 14.5 16.7 17.3l149.1 53.3v63.4c0 12.5 10.1 22.6 22.6 22.6h38.6c12.5 0 22.6-10.1 22.6-22.6v-63.4l149.1-53.3c8-2.8 14.2-9.2 16.7-17.3l60.5-197.9c2.8-9.4-1.8-20-9.1-25.8zM256 343.8c-48.4 0-87.8-39.4-87.8-87.8s39.4-87.8 87.8-87.8 87.8 39.4 87.8 87.8-39.4 87.8-87.8 87.8z"/>
+      </svg>
+    </div>
+
+    <!-- Contenido principal oculto -->
+    <div id="content">
+      Hola mundo 🌎
+    </div>
+  </div>
+
+  <script>
+    const name = "Tu Nombre"; // Cambia a tu nombre de uso.
+    const nameContainer = document.getElementById("name");
+    const loadingPhase = document.getElementById("loading-phase");
+    const finalPhase = document.getElementById("final-phase");
+    const content = document.getElementById("content");
+
+    // Crear letras con animación
+    name.split("").forEach((letter, i) => {
+      const span = document.createElement("span");
+      span.textContent = letter;
+      span.classList.add("letter");
+      span.style.animationDelay = `${i * 0.1}s`;
+      nameContainer.appendChild(span);
+    });
+
+    // Crear partículas flotantes
+    for (let i = 0; i < 15; i++) {
+      const particle = document.createElement("div");
+      particle.classList.add("particle");
+      particle.style.setProperty("--x", `${Math.random() * 600 - 300}px`);
+      particle.style.setProperty("--y", `${Math.random() * 600 - 300}px`);
+      particle.style.animationDuration = `${Math.random() * 2 + 2}s`;
+      document.body.appendChild(particle);
+    }
+
+    // Cambiar fases automáticamente
+    setTimeout(() => {
+      loadingPhase.style.display = "none";
+      finalPhase.style.display = "flex";
+      document.querySelectorAll(".letter").forEach(letter => letter.classList.add("show"));
+
+      // Mostrar el contenido después de 2s adicionales
+      setTimeout(() => {
+        finalPhase.style.display = "none";
+        content.style.display = "block";
+      }, 2000);
+    }, 2000);
+  </script>
+</body>
+</html>
